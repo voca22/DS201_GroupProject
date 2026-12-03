@@ -4,8 +4,5 @@ __pycache__/
 *.py[cod]
 
 # Spreadsheets & datasets
-#*.xlsx
-#*.csv.xlsx
 *:Zone.Identifier
 *:mshield
-.geojson
