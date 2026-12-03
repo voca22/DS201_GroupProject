@@ -5,7 +5,7 @@ __pycache__/
 
 # Spreadsheets & datasets
 *.xlsx
-*.csv.xlsx
+#*.csv.xlsx
 *:Zone.Identifier
 *:mshield
 *.geojson
