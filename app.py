@@ -4,7 +4,6 @@ import plotly.express as px
 import streamlit as st
 
 from cleaning import load_ridership_data
-#, load_p8_data
 from census_map_creation import create_census_map
 
 
@@ -17,16 +16,18 @@ st.set_page_config(
 
 # HEADER & PROJECT DESCRIPTION
 st.title("Philadelphia Mapping Mobility")
-
 st.markdown(
-    "State funding for public transportation in Pennsylvania is inconsistent and frequently cut. "
-    "For urban centers and areas of high economic inequality such as Philadelphia and its surrounding suburbs, "
-    "these financial choices impact its residents heavily. "
-    "Not all residents within the Southeastern Pennsylvania Transit Authority (SEPTA) service area "
-    "are served equally by the system or impacted the same by budget cuts. "
-    "This project aims to show that the current system does not equally service all people "
-    "by looking at ridership data."
+    """
+    State funding for public transportation in Pennsylvania is inconsistent and frequently cut. 
+    For urban centers and areas of high economic inequality such as Philadelphia and its surrounding suburbs, 
+    these financial choices impact its residents heavily. 
+    Not all residents within the Southeastern Pennsylvania Transit Authority (SEPTA) service area 
+    are served equally by the system or impacted the same by budget cuts. 
+    This project aims to show that the current system does not equally service all people 
+    by looking at ridership data."
+    """
 )
+
 st.divider()
 
 # loading data 
@@ -34,27 +35,24 @@ st.divider()
 def get_ridership():
     return load_ridership_data()
 
-
-#@st.cache_data
-#def get_p8():
-#    return load_p8_data()
-
-
 df_ridership, ridership_audit, _ = get_ridership()
-#df_p8, p8_audit, _ = get_p8()
 
 if df_ridership is None or df_ridership.empty:
     st.error("Could not load ridership data.")
     st.stop()
 
 # RIDERSHIP GRAPHS
-st.header("Graphs and Tables")
 st.subheader("Average Daily Ridership by Mode")
 st.markdown(
-    "In order to understand how important it is to ensure that SEPTA bus routes are equally serving everyone it is important"
-    " to look at how many people are using these bus routes. The 2020 census of Philadelphia reports a population of 1,603,797."
-    "This means that "
+    """
+    In order to understand how important it is to ensure that SEPTA bus routes are equally serving everyone it is important
+    to look at how many people are using these bus routes. The 2020 census of Philadelphia reports a population of 1,603,797.
+    With an average daily rider so far of 514,623 in 2026, this means that 32% of Philadelphia citizens use the transit system daily.
+    Cheif among those is the bus system, which accounts for 73.8% of all ridership in the SEPTA transit systems. This means that
+    it is important for all citizens to have equal access to the bus routes. 
+    """
 )
+
 # find the valid years for the slider
 r_min_year = int(df_ridership["Calendar_Year"].min())
 r_max_year = int(df_ridership["Calendar_Year"].max())
@@ -158,14 +156,34 @@ st.divider()
 st.subheader(
     "Households Without a Vehicle by Census Tract "
 )
-
+st.markdown(
+    """
+    Roughly 23% of Philadelphia households do not have a car. This is well above the national
+    8% of households that do not own a car. This means that it is extra important for the citizens of
+    Philadelphia who do not have access to a car to have access to public transit. The map below shows the percentage
+    of households in a census tract that do not own a car. 
+    """
+)
 #display the map of the household vehicles 
 create_census_map()
 
+st.divider()
 
 # bus ridership maps 
-
 st.subheader("Bus Ridership Map")
+st.markdown(
+    """
+    The map splits Philadelphia into hexagons to display ridership data. It shows that while SEPTA bus routes reach almost every neighborhood in Philadelphia, 
+    passenger ridership is heavily concentrated in a few busy areas. These are in North Philadelphia, West Philadelphia, and Center City.
+    Center City is especially busy as many people travel there for work, school, or transfer to other transit systems.
+    Comparing this to the Households without a Vehicle Map also shows some interesting conclusions.
+    While there is an overlap between ridership and lack of car ownership in 
+    Center City, North Philadelphia, West Philadelphia, and parts of South Philadelphia, there is still 
+    The histogram shows even more how uneven this distribution is. The data is heavily skewed right,
+    with the median ridership being 100 among 200 hexagons, and a high outlier with a ridership of 20,000 among 1 hexagon.
+    """
+)
+
 show_bus_routes = st.toggle(
     "Show Bus Routes",
     value=False,
@@ -194,16 +212,6 @@ with col2:
         caption="SEPTA Ridership Histogram",
         use_container_width=True,
     )
-
-st.markdown(
-    """
-    The map splits Philadelphia into hexagons to display ridership data. It shows that while SEPTA bus routes reach almost every neighborhood in Philadelphia, 
-    passenger ridership is heavily concentrated in a few busy areas. These are in North Philadelphia, West Philadelphia, and Center City.
-    Center City is especially busy as many people travel there for work, school, or transfer to other transit systems.
-    The histogram shows even more how uneven this distribution is. The data is heavily skewed right,
-    with the median ridership being 100 among 200 hexagons, and a high outlier with a ridership of 20,000 among 1 hexagon.
-    """
-)
 
 st.divider()
 
