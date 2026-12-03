@@ -1,12 +1,15 @@
+import json
+from pathlib import Path
+import plotly.graph_objects as go
 import pandas as pd
 import plotly.express as px
 import streamlit as st
 
 from cleaning import load_ridership_data, load_p8_data
 
-#NOTES
-#REMOVE HEAVY RAIL AND TRACKLESS TROLLEY
-#Fix the revenue_estimate thing
+# NOTES
+# REMOVE HEAVY RAIL AND TRACKLESS TROLLEY
+# Fix the revenue_estimate thing
 
 # PAGE CONFIGURATION
 st.set_page_config(
@@ -15,13 +18,15 @@ st.set_page_config(
     layout="wide",
 )
 
+# Update this path if your GeoJSON file has a longer filename or lives in a subfolder (e.g., Path("data/..."))
+GEOJSON_PATH = Path("acs2024_5yr_B08201_14000US42101014900.geojson")
 
 # HEADER & PROJECT DESCRIPTION
 st.title("Philadelphia Mapping Mobility")
 
-#st.markdown("""
-#PROJECT DESCRIPTION TO GO HERE
-#""")
+# st.markdown("""
+# PROJECT DESCRIPTION TO GO HERE
+# """)
 
 st.divider()
 
@@ -30,9 +35,18 @@ st.divider()
 def get_ridership():
     return load_ridership_data()
 
+
 @st.cache_data
 def get_p8():
     return load_p8_data()
+
+
+@st.cache_data
+def load_vehicle_geojson(path: Path):
+    if not path.exists():
+        return None
+    with path.open("r", encoding="utf-8") as f:
+        return json.load(f)
 
 
 df_ridership, ridership_audit, _ = get_ridership()
@@ -42,9 +56,7 @@ if df_ridership is None or df_ridership.empty:
     st.error("Could not load ridership data.")
     st.stop()
 
-# ---------------------------------------------------------
-# SECTION 1: MAP & HALF-PAGE YEAR SLIDER
-# ---------------------------------------------------------
+# MAP & HALF-PAGE YEAR SLIDER
 map_min_year = int(df_ridership["Calendar_Year"].min())
 map_max_year = int(df_ridership["Calendar_Year"].max())
 map_year = st.session_state.get("map_year_slider", map_min_year)
@@ -84,9 +96,249 @@ with map_slider_col:
 
 st.divider()
 
-# ---------------------------------------------------------
-# SECTION 2: RIDERSHIP GRAPHS & HALF-PAGE YEAR SLIDER
-# ---------------------------------------------------------
+
+# PERCENTAGE OF HOUSEHOLDS WITHOUT A VEHICLE
+# ACS 2024 5-Year Estimates — Table B08201
+
+st.subheader(
+    "Households Without a Vehicle by Census Tract "
+    "(ACS 2024 5-Year)"
+)
+
+vehicles_geojson = load_vehicle_geojson(GEOJSON_PATH)
+
+if vehicles_geojson and vehicles_geojson.get("features"):
+
+    rows = []
+    tract_features = []
+
+    for feat in vehicles_geojson["features"]:
+
+        props = feat.get("properties", {}) or {}
+        geoid = str(props.get("geoid", ""))
+
+        # Keep Philadelphia census tracts only
+        if not geoid.startswith("14000US42101"):
+            continue
+
+        # show census tracts with no households as gray
+        map_feature = {**feat, "id": geoid}
+        tract_features.append(map_feature)
+
+        total_households = pd.to_numeric(
+            props.get("B08201001"),
+            errors="coerce"
+        )
+
+        no_vehicle = pd.to_numeric(
+            props.get("B08201002"),
+            errors="coerce"
+        )
+
+        # Calculate percentage
+        if (
+            pd.notna(total_households)
+            and pd.notna(no_vehicle)
+            and total_households > 0
+        ):
+
+            no_vehicle_pct = (
+                no_vehicle / total_households
+            ) * 100
+
+            data_status = "Percentage available"
+
+        else:
+
+            no_vehicle_pct = None
+
+            if pd.notna(total_households) and total_households == 0:
+                data_status = "No households reported"
+            else:
+                data_status = "ACS estimate unavailable"
+
+        # Keep every tract in the dataframe.
+        rows.append({
+            "_feature_id": geoid,
+            "Census Tract": props.get("name", geoid),
+            "Total Households": total_households,
+            "Households Without Vehicle": no_vehicle,
+            "No Vehicle (%)": no_vehicle_pct,
+            "Data Status": data_status
+        })
+
+    map_df = pd.DataFrame(rows)
+
+    map_geojson = {
+        **vehicles_geojson,
+        "features": tract_features
+    }
+
+    # Separate tracts with valid percentages from those where the percentage cannot be calculated.
+    valid_df = map_df[
+        map_df["No Vehicle (%)"].notna()
+    ].copy()
+
+    no_data_df = map_df[
+        map_df["No Vehicle (%)"].isna()
+    ].copy()
+
+    if valid_df.empty:
+
+        st.warning("No valid census tract estimates found.")
+
+    else:
+
+        # main map: household percents
+
+        fig_tract = px.choropleth_map(
+            valid_df,
+            geojson=map_geojson,
+            locations="_feature_id",
+            featureidkey="id",
+
+            color="No Vehicle (%)",
+
+            hover_name="Census Tract",
+
+            hover_data={
+                "No Vehicle (%)": ":.1f",
+                "Households Without Vehicle": ":,.0f",
+                "Total Households": ":,.0f",
+                "_feature_id": False
+            },
+
+            color_continuous_scale=[
+                "#bc5656",
+                "#eddd53"
+            ],
+
+            range_color=(0, 88.4),
+
+            map_style="carto-positron",
+
+            center={
+                "lat": 39.9526,
+                "lon": -75.1652
+            },
+
+            zoom=10.3,
+            opacity=0.9,
+
+            labels={
+                "No Vehicle (%)":
+                    "Households without a vehicle (%)"
+            }
+        )
+
+        # census tract boundries
+        fig_tract.update_traces(
+            marker_line_width=0.8,
+            marker_line_color="white"
+        )
+
+        # Display empty tracts in gray instead of leaving holes.
+
+        if not no_data_df.empty:
+
+            fig_tract.add_trace(
+                go.Choroplethmap(
+                    geojson=map_geojson,
+
+                    locations=no_data_df["_feature_id"],
+                    featureidkey="id",
+
+                    z=[0] * len(no_data_df),
+
+                    zmin=0,
+                    zmax=1,
+
+                    colorscale=[
+                        [0, "#b8b8b8"],
+                        [1, "#b8b8b8"]
+                    ],
+
+                    showscale=False,
+
+                    marker={
+                        "line": {
+                            "color": "white",
+                            "width": 0.8
+                        }
+                    },
+
+                    customdata=no_data_df[
+                        ["Census Tract", "Data Status"]
+                    ].to_numpy(),
+
+                    hovertemplate=(
+                        "%{customdata[0]}<br>"
+                        "%{customdata[1]}"
+                        "<extra></extra>"
+                    ),
+
+                    name="No household data",
+                    showlegend=False
+                )
+            )
+
+        # map layout
+
+        fig_tract.update_layout(
+            height=620,
+
+            margin={
+                "r": 0,
+                "t": 10,
+                "l": 0,
+                "b": 0
+            },
+
+            coloraxis_colorbar={
+                "title": "No Vehicle (%)",
+
+                "tickmode": "array",
+
+                "tickvals": [
+                    0, 17.7, 35.4, 53.0, 70.7, 88.4
+                ],
+
+                "ticktext": [
+                    "0%",
+                    "17.7%",
+                    "35.4%",
+                    "53%",
+                    "70.7%",
+                    "88.4%"
+                ]
+            }
+        )
+
+        st.plotly_chart(
+            fig_tract,
+            use_container_width=True
+        )
+
+        st.caption(
+            "Source: ACS 2024 5-Year Estimates, Table B08201. "
+            "Gray areas indicate tracts with no valid household "
+            "percentage available. These are not counted as 0%."
+        )
+
+        st.caption(
+            f"Census tracts displayed: {len(map_df)} | "
+            f"Percentage available: {len(valid_df)} | "
+            f"No data: {len(no_data_df)}"
+        )
+
+else:
+
+    st.info(
+        f"GeoJSON file not found at `{GEOJSON_PATH}`."
+    )
+
+
+# RIDERSHIP GRAPHS & HALF-PAGE YEAR SLIDER
 st.header("Graphs and Tables")
 st.subheader("Average Daily Ridership by Mode")
 
@@ -183,7 +435,7 @@ st.dataframe(
 
 st.divider()
 
-# SECTION 3: 2020 DECENNIAL CENSUS RACE DEMOGRAPHICS (TABLE P8)
+# 2020 DECENNIAL CENSUS RACE DEMOGRAPHICS
 st.subheader("2020 Census Race Demographics (Philadelphia)")
 
 if df_p8 is not None and not df_p8.empty:
@@ -204,7 +456,7 @@ if df_p8 is not None and not df_p8.empty:
             "Asian alone": "Asian",
             # American Indian or Alaska Native
             "American Indian and Alaska Native alone": "AIAN",
-            # NHPI 
+            # NHPI
             "Native Hawaiian and Other Pacific Islander alone": "NHPI",
             "Population of two or more races:": "Two or More Races",
         }
