@@ -1,6 +1,10 @@
-.venv
-__pycache__
-DECENNIALDHC2020.P8-2026-11-22T233355.xlsx 
-Average_Daily_Ridership_By_Mode.csv.xlsx 
-DECENNIALDHC2020.P8-2026-11-22T233355.xlsx:mshield
-DECENNIALDHC2020.P8-2026-11-22T233355.xlsx:Zone.Identifier
+# Python environments & cache
+.venv/
+__pycache__/
+*.py[cod]
+
+# Spreadsheets & datasets
+*.xlsx
+*.csv.xlsx
+*:Zone.Identifier
+*:mshield
