@@ -51,7 +51,7 @@ def clean_ridership_df(raw_df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
 
     df = df[df["Average_Daily_Ridership"] >= 0]
 
-    # Remove Heavy Rail and Trackless Trolley
+    # remove Heavy Rail and Trackless Trolley
     before_mode_filter = len(df)
     df = df[~df["Mode"].isin(REMOVED_MODES)].copy()
     removed_mode_rows = before_mode_filter - len(df)
@@ -160,89 +160,89 @@ def clean_expenses_df(raw_df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     }
     return df, audit
 
-# DATA CLEANING & LOADING: 2020 DECENNIAL DHC TABLE P8
-def clean_p8_df(raw_df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
-    df = raw_df.copy()
-    initial_rows = len(df)
+# # DATA CLEANING & LOADING: 2020 DECENNIAL DHC TABLE P8
+# def clean_p8_df(raw_df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+#     df = raw_df.copy()
+#     initial_rows = len(df)
 
-    df.columns = [str(c).strip() for c in df.columns]
-    label_col = df.columns[0]
-    count_col = df.columns[1] if len(df.columns) > 1 else df.columns[0]
+#     df.columns = [str(c).strip() for c in df.columns]
+#     label_col = df.columns[0]
+#     count_col = df.columns[1] if len(df.columns) > 1 else df.columns[0]
 
-    df["Category"] = (
-        df[label_col]
-        .astype(str)
-        .str.replace("\xa0", " ", regex=False)
-        .str.replace(r"\s+", " ", regex=True)
-        .str.strip()
-    )
-    df.loc[df["Category"].isin(["", "nan", "None"]), "Category"] = np.nan
+#     df["Category"] = (
+#         df[label_col]
+#         .astype(str)
+#         .str.replace("\xa0", " ", regex=False)
+#         .str.replace(r"\s+", " ", regex=True)
+#         .str.strip()
+#     )
+#     df.loc[df["Category"].isin(["", "nan", "None"]), "Category"] = np.nan
 
-    df["Population"] = (
-        df[count_col]
-        .astype(str)
-        .str.replace(",", "", regex=False)
-        .str.replace("\xa0", " ", regex=False)
-        .str.strip()
-    )
-    df["Population"] = pd.to_numeric(df["Population"], errors="coerce")
+#     df["Population"] = (
+#         df[count_col]
+#         .astype(str)
+#         .str.replace(",", "", regex=False)
+#         .str.replace("\xa0", " ", regex=False)
+#         .str.strip()
+#     )
+#     df["Population"] = pd.to_numeric(df["Population"], errors="coerce")
 
-    df = df.dropna(subset=["Category", "Population"]).copy()
-    df["Population"] = df["Population"].astype(int)
+#     df = df.dropna(subset=["Category", "Population"]).copy()
+#     df["Population"] = df["Population"].astype(int)
 
-    before_dedup = len(df)
-    df = df.drop_duplicates(subset=["Category"], keep="first").reset_index(drop=True)
-    duplicates_removed = before_dedup - len(df)
+#     before_dedup = len(df)
+#     df = df.drop_duplicates(subset=["Category"], keep="first").reset_index(drop=True)
+#     duplicates_removed = before_dedup - len(df)
 
-    total_row = df[df["Category"] == "Total:"]
-    total_pop = int(total_row["Population"].iloc[0]) if not total_row.empty else int(df["Population"].max())
+#     total_row = df[df["Category"] == "Total:"]
+#     total_pop = int(total_row["Population"].iloc[0]) if not total_row.empty else int(df["Population"].max())
 
-    df["Share_Pct"] = ((df["Population"] / total_pop) * 100).round(2) if total_pop > 0 else 0.0
+#     df["Share_Pct"] = ((df["Population"] / total_pop) * 100).round(2) if total_pop > 0 else 0.0
 
-    # Categorize hierarchy for easy filtering & charting
-    one_race_items = {
-        "White alone",
-        "Black or African American alone",
-        "American Indian and Alaska Native alone",
-        "Asian alone",
-        "Native Hawaiian and Other Pacific Islander alone",
-        "Some Other Race alone",
-    }
-    multi_summary_items = {
-        "Population of two races:",
-        "Population of three races:",
-        "Population of four races:",
-        "Population of five races:",
-        "Population of six races:",
-    }
+#     # Categorize hierarchy for easy filtering & charting
+#     one_race_items = {
+#         "White alone",
+#         "Black or African American alone",
+#         "American Indian and Alaska Native alone",
+#         "Asian alone",
+#         "Native Hawaiian and Other Pacific Islander alone",
+#         "Some Other Race alone",
+#     }
+#     multi_summary_items = {
+#         "Population of two races:",
+#         "Population of three races:",
+#         "Population of four races:",
+#         "Population of five races:",
+#         "Population of six races:",
+#     }
 
-    def classify_row(cat: str) -> str:
-        if cat == "Total:":
-            return "Total"
-        if cat in {"Population of one race:", "Population of two or more races:"}:
-            return "Major Subtotal"
-        if cat in one_race_items:
-            return "One Race"
-        if cat in multi_summary_items:
-            return "Multi-Race Count"
-        return "Specific Multi-Race Combination"
+#     def classify_row(cat: str) -> str:
+#         if cat == "Total:":
+#             return "Total"
+#         if cat in {"Population of one race:", "Population of two or more races:"}:
+#             return "Major Subtotal"
+#         if cat in one_race_items:
+#             return "One Race"
+#         if cat in multi_summary_items:
+#             return "Multi-Race Count"
+#         return "Specific Multi-Race Combination"
 
-    df["Row_Type"] = df["Category"].apply(classify_row)
+#     df["Row_Type"] = df["Category"].apply(classify_row)
 
-    audit = {
-        "initial_rows": initial_rows,
-        "cleaned_rows": len(df),
-        "duplicates_removed": duplicates_removed,
-        "total_population": total_pop,
-        "geography": count_col,
-    }
-    return df, audit
+#     audit = {
+#         "initial_rows": initial_rows,
+#         "cleaned_rows": len(df),
+#         "duplicates_removed": duplicates_removed,
+#         "total_population": total_pop,
+#         "geography": count_col,
+#     }
+#     return df, audit
 
 
-def load_p8_data() -> tuple[pd.DataFrame | None, dict | None, str]:
-    path = Path("DECENNIALDHC2020.P8-2026-11-22T233355.xlsx")
-    if path.exists():
-        raw = pd.read_excel(path, sheet_name="Data")
-        cleaned, audit = clean_p8_df(raw)
-        return cleaned, audit, f"Loaded `{path.name}`"
-    return None, None, "Could not find `DECENNIALDHC2020.P8-2026-11-22T233355.xlsx` in the app folder."
+# def load_p8_data() -> tuple[pd.DataFrame | None, dict | None, str]:
+#     path = Path("DECENNIALDHC2020.P8-2026-11-22T233355.xlsx")
+#     if path.exists():
+#         raw = pd.read_excel(path, sheet_name="Data")
+#         cleaned, audit = clean_p8_df(raw)
+#         return cleaned, audit, f"Loaded `{path.name}`"
+#     return None, None, "Could not find `DECENNIALDHC2020.P8-2026-11-22T233355.xlsx` in the app folder."
