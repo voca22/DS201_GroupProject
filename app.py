@@ -197,7 +197,7 @@ map_image_path = (
 
 
 # Create columns to display map and histogram next to each other
-col1, col2 = st.columns(2)
+col1, col2 = st.columns(2, vertical_alignment="bottom")
 
 with col1:
     st.image(
