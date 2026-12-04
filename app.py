@@ -218,6 +218,8 @@ Published by the U.S. Census Bureau, providing vehicle ownership by household co
 Published by SEPTA, reporting daily passenger counts per each month and by mode ranging from 2019-2026
 - [SEPTA: Summer 2025 Stop Summary (Bus)](https://data-septa.opendata.arcgis.com/maps/82ba2e478c6c4ce2a9e24659f48ec437)  
  Published by SEPTA, displays boarding information along bus routes
+- [SEPTA: Transit Routes, Fall 2026 (Bus)](https://gis-septa.hub.arcgis.com/datasets/4f827cdbf84d4a53983cf43b8d9fd4df/explore?location=40.069233%2C-75.293591%2C9)
+ Published by SEPTA, displays spatial layout of bus routes
  
 Limitations: 
 - Missing Tracts & Possible Sampling Bias: The ACS data is a 5-year estimates. The data is sample-based which is a data collection method that has the potential for bias and carries significant margins of error for tracts with less data. Additionally, there are census tracts with zero reported households which have no calculable vehicle ownership percentage.  
