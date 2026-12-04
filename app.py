@@ -188,7 +188,7 @@ show_bus_routes = st.toggle(
 # file names to toggle between
 map_image_path = (
     "SEPTA_Ridership_Map_Bus_Routes.png" if show_bus_routes
-    else "Septa_Ridership_Map.png" )
+    else "SEPTA_Ridership_Map.png" )
 
 
 # Create columns to display map and histogram next to each other

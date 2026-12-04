@@ -1,0 +1,578 @@
+---
+title: "MappingMobility_Philly"
+format: html
+---
+
+```{r}
+
+install.packages(c(
+  "tidyverse",
+  "tigris",
+  "tidycensus",
+  "maptiles",
+  "tidyterra",
+  "ggspatial"))
+
+install.packages("patchwork")
+
+
+require(tidyverse)
+require(sf)
+require(maptiles)
+require(tidyterra)
+require(ggspatial)
+require(maptiles)
+
+
+library(sf)
+library(ggplot2)
+library(spdep)
+library(dplyr)
+library(viridis)
+library(patchwork)
+
+
+```
+
+```{r}
+list.files()
+```
+
+```         
+```
+
+```{r}
+
+# Load boundary data
+
+city_limits <- st_read("City_Limits.shp") %>%
+  st_transform(26918)
+
+#tranforming from degrees to meters
+
+```
+
+```{r}
+
+#load ridership data
+ridership <- read_csv("Summer_2025_Stop_Summary_(Bus) (3).csv")
+head(ridership)
+```
+
+```{r}
+philly_boundary <- city_limits %>%
+  summarise()
+```
+
+```{r}
+basemap <- ggplot() +
+  
+  
+  geom_sf(data = philly_boundary, fill = NA, color = "black", linewidth = 0.1
+  ) +
+  coord_sf(xlim = st_bbox(philly_boundary)[c("xmin", "xmax")],
+           ylim = st_bbox(philly_boundary)[c("ymin", "ymax")]) +
+  labs(title = "Philadelphia City Boundary") +
+  theme_minimal() 
+
+basemap
+```
+
+```{r}
+
+#BUILDING THE HEXAGONAL GRID
+
+hex400 <-st_make_grid(
+  
+  philly_boundary, 
+  cellsize = 400, 
+  square = FALSE
+)
+
+hex400 <- st_sf(
+  geometry = hex400[philly_boundary]
+)
+
+hex400$hex_id <- seq_len(
+  nrow(hex400)
+)
+
+hex400$hex_area <-as.numeric(st_area(hex400))
+
+nrow(hex400)
+```
+
+```{r}
+
+```
+
+```{r}
+
+#visualization
+
+ggplot() + 
+  geom_sf( 
+    data = hex400,
+    fill = 'lightblue',
+    color = 'white',
+    linewidth = 0.2
+    ) +
+  geom_sf(
+    data = philly_boundary,
+    fill = NA, 
+    color = 'black',
+    linewidth = 0.5
+  )+
+  labs (
+    title = "Philly: 400-Meter Hexagonal Grid", 
+    subtitle = 'Regular hexagons clipped to city boundary'
+  )+
+  theme_minimal()
+  
+```
+
+```{r}
+names(ridership)
+head(ridership)
+```
+
+```{r}
+
+bus_points <- ridership %>%
+  st_as_sf(
+    coords = c('X','Y'),
+    crs = 3857,
+    remove = FALSE
+    ) %>%
+  st_transform(26918)
+```
+
+```{r}
+
+
+hex_stops <- st_join(
+  bus_points, 
+  hex400, 
+  join = st_within
+)
+
+ridership_hex <- hex_stops %>%
+  st_drop_geometry() %>%
+  filter(!is.na(hex_id)) %>%
+  group_by(hex_id)%>%
+  summarise (
+    on_boardings = sum(Weekdays_O, na.rm = TRUE),
+    off_boardings = sum(Weekdays_1, na.rm = TRUE),
+    total_ridership = on_boardings + off_boardings,
+    stops = n_distinct(Stop_Code),
+    .groups = "drop"
+  )
+```
+
+```{r}
+hex400 <- hex400 %>%
+  left_join(ridership_hex, by = "hex_id") %>%
+  mutate(
+    on_boardings = replace_na(on_boardings, 0),
+    off_boardings = replace_na(off_boardings, 0),
+    total_ridership = replace_na(total_ridership, 0),
+    stops = replace_na(stops, 0)
+  )
+```
+
+```{r}
+head(hex400)
+```
+
+\
+
+```{r}
+upper_limit <- 1367
+```
+
+```{r}
+
+quantile(
+  hex400$total_ridership[hex400$total_ridership > 0],
+  probs = c(0.90, 0.95, 0.99)
+)
+```
+
+```{r}
+
+```
+
+```{r}
+
+```
+
+```{r}
+ggplot()+ 
+  geom_sf(
+    data = hex400 %>% filter(total_ridership == 0),
+    color = 'white',
+    fill = "grey85",
+    linewidth = 0.05
+    
+  ) +
+  geom_sf(
+    data = hex400 %>% filter(total_ridership > 0),
+    aes(fill = total_ridership),
+    color = 'white',
+    linewidth = 0.05
+    
+  ) +
+  scale_fill_gradient(
+    name = "Total Ridership",
+    low = "#80CBC4",
+    high = "#dfc666",
+    trans = "sqrt",
+    limits = c(0, upper_limit),
+    oob = scales::squish
+  ) +
+  
+  labs(
+    title = 'SEPTA Bus Ridership in Philadelphia', 
+    subtitle = "Summer 2025, 400-meter hexagons",
+    caption = "Gray = zero ridership. \nDarkest blue represents 1,367 or more passenger movements."
+    
+  )+ theme_minimal()+
+  theme(
+    axis.text = element_blank(),
+    axis.ticks = element_blank(),
+    axis.title = element_blank(),
+    
+    plot.title = element_text(
+      size = 22,
+      face = "bold", 
+      hjust = 0.5
+    ),
+    plot.subtitle = element_text(
+      size = 14,
+      hjust = 0.5
+    ),
+    
+    plot.caption = element_text(
+      size = 12,
+      hjust = 0,
+      lineheight = 1.1
+    ),
+    
+    plot.caption.position = "plot",
+    
+    plot.margin = margin(10, 15, 15, 15)
+  )
+```
+
+```{r}
+
+ggsave()
+```
+
+```{r}
+
+ggplot()+ 
+  geom_sf(
+    data = hex400 %>% filter(total_ridership == 0),
+    color = 'white',
+    fill = "grey85",
+    linewidth = 0.05
+    
+  ) +
+  geom_sf(
+    data = hex400 %>% filter(total_ridership > 0),
+    aes(fill = total_ridership),
+    color = 'white',
+    linewidth = 0.05
+    
+  ) +
+  scale_fill_gradient(
+    name = "Total Ridership",
+    low = "#a5625c",
+    high = "#dfc666",
+    trans = "sqrt",
+    limits = c(0, upper_limit),
+    oob = scales::squish
+  ) +
+  
+  labs(
+    title = 'SEPTA Bus Ridership in Philadelphia', 
+    subtitle = "Summer 2025, 400-meter hexagons",
+    caption = "Gray = zero ridership. \nDarkest yellow represents 1,367 or more passenger movements."
+    
+  )+ theme_minimal()+
+  theme(
+    axis.text = element_blank(),
+    axis.ticks = element_blank(),
+    axis.title = element_blank(),
+    
+    plot.title = element_text(
+      size = 22,
+      face = "bold", 
+      hjust = 0.5
+    ),
+    plot.subtitle = element_text(
+      size = 14,
+      hjust = 0.5
+    ),
+    
+    plot.caption = element_text(
+      size = 12,
+      hjust = 0,
+      lineheight = 1.1
+    ),
+    
+    plot.caption.position = "plot",
+    
+    plot.margin = margin(10, 15, 15, 15)
+  )
+
+```
+
+```{r}
+ggsave(
+  filename = "SEPTA_Ridership_Map1.png",
+  width = 12,
+  height = 10,
+  units = "in",
+  dpi = 300,
+  bg = "white"
+)
+```
+
+```{r}
+summary(hex400$total_ridership)
+
+sum(hex400$on_boardings)
+
+sum(hex400$off_boardings)
+
+sum(hex400$stops)
+```
+
+```{r}
+ridership_histogram <- ggplot(hex400 %>% filter(total_ridership > 0), aes(x = total_ridership)) +
+  
+  geom_histogram(
+    bins = 50,
+    aes(fill = after_stat(x)),,
+    color = "white"
+  ) +
+  
+  scale_x_sqrt(
+    breaks = c(0, 100, 500, 1000, 5000, 10000, 20000),
+    labels = scales::comma
+  ) +
+  scale_fill_gradient(
+    name = "Total Ridership",
+    low = "#a5625c",
+    high = "#dfc666",
+    trans = "sqrt",
+    limits = c(0, upper_limit),
+    oob = scales::squish
+  ) +
+  labs(
+    title = "Distribution of SEPTA Bus Ridership Across Hexagons",
+    subtitle = "Philadelphia, Summer 2025",
+    x = "Total on-boardings and off-boardings per hexagon (sqrt scale)",
+    y = "Number of hexagons"
+  )+
+  theme_minimal()+
+  theme(
+    plot.title = element_text(size = 30, face = "bold"),
+  )
+```
+
+```{r}
+#saving the histogram as a png
+ggsave(
+  filename = "SEPTA_Ridership_Histogram.png",
+  plot = ridership_histogram,
+  width = 12,
+  height = 8,
+  units = "in",
+  dpi = 300,
+  bg = "white"
+)
+```
+
+```         
+```
+
+```         
+```
+
+```         
+```
+
+```         
+```
+
+```         
+```
+
+```         
+```
+
+```{r}
+bus_routes <- st_read("Transit_Routes_(Fall_2026).shp")
+```
+
+```{r}
+bus_routes_simple <- bus_routes %>%
+  st_transform(26918) %>%
+  st_simplify(dTolerance = 10)
+
+
+```
+
+```         
+```
+
+```{r}
+bus_routes <- bus_routes %>%
+  st_transform(st_crs(hex400))
+ggplot() +
+  geom_sf(data = bus_routes_simple,
+          color = "black",
+          linewidth = 0.1) +
+  theme_minimal()
+
+```
+
+```{r}
+
+septa_map <- ggplot() +
+  
+  # Zero-ridership hexagons
+  geom_sf(
+    data = hex400 %>% filter(total_ridership == 0),
+    fill = "grey85",
+    color = "white",
+    linewidth = 0.1
+  ) +
+  
+  # Positive-ridership hexagons
+  geom_sf(
+    data = hex400 %>% filter(total_ridership > 0),
+    aes(fill = total_ridership),
+    color = "white",
+    linewidth = 0.1
+  ) +
+  
+  # Bus routes overlaid on hexagons
+
+  
+  scale_fill_gradient(
+    name = "Total Ridership",
+    low = "#bc5656",
+    high = "#dfc666",
+    trans = "sqrt",
+    limits = c(0, upper_limit),
+    oob = scales::squish
+  ) +
+ 
+ 
+  
+  labs(
+    title = "SEPTA Bus Ridership and Route Network",
+    subtitle = "Philadelphia | Summer 2025 | 400-meter hexagons",
+    caption = "Gray = zero recorded ridership."
+  ) +
+  
+  
+  theme_minimal() +
+  theme(
+    plot.title = element_text(size = 30, face = "bold"),
+    axis.text = element_blank(),
+    axis.ticks = element_blank(),
+  )
+
+septa_map
+```
+
+```{r}
+septa_hexbus_map <- septa_map +
+  geom_sf(data = bus_routes, color = "black", linewidth = 0.4) +
+  coord_sf(xlim = st_bbox(philly_boundary)[c("xmin", "xmax")],
+           ylim = st_bbox(philly_boundary)[c("ymin", "ymax")]) 
+
+septa_hexbus_map
+  
+```
+
+```{r}
+ggsave(
+  filename = "SEPTA_Ridership_Map.png",
+  plot = septa_map,
+  width = 12,
+  height = 10,
+  units = "in",
+  dpi = 300,
+  bg = "white"
+)
+
+ggsave(
+  filename = "SEPTA_Ridership_Map_Bus_Routes.png",
+  plot = septa_hexbus_map,
+  width = 12,
+  height = 10,
+  units = "in",
+  dpi = 300,
+  bg = "white"
+)
+```
+
+```         
+```
+
+```         
+```
+
+```         
+```
+
+```         
+```
+
+```         
+```
+
+```         
+```
+
+```         
+```
+
+```         
+```
+
+```         
+```
+
+```         
+```
+
+```         
+```
+
+```         
+```
+
+```         
+```
+
+```         
+```
+
+```         
+```
+
+```         
+```
+
+```         
+```
+
+```         
+```
