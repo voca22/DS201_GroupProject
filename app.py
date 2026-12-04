@@ -169,10 +169,9 @@ st.divider()
 st.subheader("Bus Ridership Map")
 st.markdown(
     """
-    The map splits Philadelphia into hexagons to display how many people get on and off the bus in that region. It shows that while SEPTA bus routes reach almost every neighborhood in Philadelphia, 
-    passenger ridership is heavily concentrated in a few busy areas. These are in North Philadelphia, West Philadelphia, and Center City.
+    The map splits Philadelphia into hexagons to display how many people get on and off the bus in that region. It shows that while SEPTA bus routes reach almost every neighborhood in Philadelphia, ridership is heavily concentrated in a few busy areas. These are in North Philadelphia, West Philadelphia, and Center City.
     Center City is especially busy as many people travel there for work, school, or transfer to other transit systems.
-    Comparing this to the "Households without a Vehicle" map shows that while high ridership and low car ownership correspond in many neighborhoods, pockets of North Philadelphia stand out with low ridership and low car ownership. This suggests that limited service to the area may be to blame. 
+    Comparing this to the "Households without a Vehicle" map shows that while high ridership and low car ownership correspond in many neighborhoods, pockets of North and Southwest Philadelphia stand out with low ridership and low car ownership. This suggests that limited service to the area may be to blame. 
     In  order to come to a conclusion, it is essential that route frequency data is released by SEPTA.
     The histogram demonstrates the uneven distribution of on and off-boardings per hexagon. The data is heavily skewed right,
     with the median ridership being 100 among 200 hexagons, and a high daily ridership outlier of 20,000 in 1 hexagon.
