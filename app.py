@@ -16,6 +16,7 @@ st.set_page_config(
 
 # HEADER & PROJECT DESCRIPTION
 st.title("Philadelphia Mapping Mobility")
+st.caption("Abby Cooley and Nicole Cihakova")
 st.markdown(
     """
     State funding for public transportation in Pennsylvania has been limited or stagnant in recent years, leading to less access, higher transporation costs, and disruptive service cuts. 
@@ -210,8 +211,21 @@ with col2:
 st.divider()
 
 st.caption("""
-Sources:  
+Sources and Information:
 - [ACS 2024 Table B08201: Household Size by Vehicles Available](https://censusreporter.org/data/map/?table=B08201&geo_ids=16000US4260000,140|16000US4260000&primary_geo_id=16000US4260000)  
+Published by the U.S. Census Bureau, providing vehicle ownership by household counts at the tract level across Philadelphia
 - [SEPTA: Average Daily Ridership By Mode](https://data-septa.opendata.arcgis.com/maps/6a90b08258ba42359bffaded8d6494d4)  
+Published by SEPTA, reporting daily passenger counts per each month and by mode ranging from 2019-2026
 - [SEPTA: Summer 2025 Stop Summary (Bus)](https://data-septa.opendata.arcgis.com/maps/82ba2e478c6c4ce2a9e24659f48ec437)  
+ Published by SEPTA, displays boarding information along bus routes
+ 
+Limitations: 
+- Missing Tracts & Possible Sampling Bias: The ACS data is a 5-year estimates. The data is sample-based which is a data collection method that has the potential for bias and carries significant margins of error for tracts with less data. Additionally, there are census tracts with zero reported households which have no calculable vehicle ownership percentage.  
+- 2026 Data: The 2026 data is not fully complete as the year is not over which could lead to some skewing in the data for that year.
+- Seasonal Data: The Summer 2025 bus stop summary only shows data for the season and not the entire year. This means that it may not reflect travel patterns from all year round.  
+
+Ethical Considerations:
+- All datasets are publicly available and hold no personally identifiable information. The only possible concern may be with the 
+ACS data which has a smaller sampling size in certain tracts. This could possibly make it easier to figure out who someone is, but the data
+itself holds no personally identifiable information.  
 """)
