@@ -8,7 +8,6 @@ import streamlit as st
 # path GeoJSON
 GEOJSON_PATH = Path("acs2024_5yr_B08201_14000US42101014900.geojson")
 
-
 # streamlit cache
 @st.cache_data  
 def load_vehicle_geojson(path: Path):

@@ -18,13 +18,12 @@ st.set_page_config(
 st.title("Philadelphia Mapping Mobility")
 st.markdown(
     """
-    State funding for public transportation in Pennsylvania is inconsistent and frequently cut. 
+    State funding for public transportation in Pennsylvania has been limited or stagnant in recent years, leading to less access, higher transporation costs, and disruptive service cuts. 
     For urban centers and areas of high economic inequality such as Philadelphia and its surrounding suburbs, 
-    these financial choices impact its residents heavily. 
-    Not all residents within the Southeastern Pennsylvania Transit Authority (SEPTA) service area 
-    are served equally by the system or impacted the same by budget cuts. 
-    This project aims to show that the current system does not equally service all people 
-    by looking at ridership data."
+    these financial choices significantly impact the lives of residents. 
+    Not all who live within the Southeastern Pennsylvania Transit Authority (SEPTA) service area 
+    are served equitably by the system or impacted the same by these budgetary decisions. 
+    This project examines how the current system is being used and which communities require more public transportation support. 
     """
 )
 
@@ -45,11 +44,9 @@ if df_ridership is None or df_ridership.empty:
 st.subheader("Average Daily Ridership by Mode")
 st.markdown(
     """
-    In order to understand how important it is to ensure that SEPTA bus routes are equally serving everyone it is important
-    to look at how many people are using these bus routes. The 2020 census of Philadelphia reports a population of 1,603,797.
-    With an average daily rider so far of 514,623 in 2026, this means that 32% of Philadelphia citizens use the transit system daily.
-    Cheif among those is the bus system, which accounts for 73.8% of all ridership in the SEPTA transit systems. This means that
-    it is important for all citizens to have equal access to the bus routes. 
+    How many people use the bus? Which routes are they using? The 2020 Census reports that 1,603,797 individuals live in Philadelphia.
+    With an average daily ridership of 514,623 in 2026 from January to November, 32% of Philadelphia residents use the public transit system daily.
+    Most commonly used is the bus system, which accounts for 73.8% of all ridership in the SEPTA transit systems. With such a large share of the city relying on system, it is an essential asset for the state to invest in in the coming years. 
     """
 )
 
@@ -158,10 +155,9 @@ st.subheader(
 )
 st.markdown(
     """
-    Roughly 23% of Philadelphia households do not have a car. This is well above the national
-    8% of households that do not own a car. This means that it is extra important for the citizens of
-    Philadelphia who do not have access to a car to have access to public transit. The map below shows the percentage
-    of households in a census tract that do not own a car. 
+    Roughly 23% of households in Philadelphia do not have a car; well above the national
+    8% of households that are carless. Funding public transit in a city like Philadelphia is essential for the mobility of its residents. Failing to do so perpetuates inequality. The map below shows the percentage
+    of households per census tract that do not own a car. 
     """
 )
 #display the map of the household vehicles 
@@ -173,14 +169,13 @@ st.divider()
 st.subheader("Bus Ridership Map")
 st.markdown(
     """
-    The map splits Philadelphia into hexagons to display ridership data. It shows that while SEPTA bus routes reach almost every neighborhood in Philadelphia, 
+    The map splits Philadelphia into hexagons to display how many people get on and off the bus in that region. It shows that while SEPTA bus routes reach almost every neighborhood in Philadelphia, 
     passenger ridership is heavily concentrated in a few busy areas. These are in North Philadelphia, West Philadelphia, and Center City.
     Center City is especially busy as many people travel there for work, school, or transfer to other transit systems.
-    Comparing this to the Households without a Vehicle Map also shows some interesting conclusions.
-    While there is an overlap between ridership and lack of car ownership in 
-    Center City, North Philadelphia, West Philadelphia, and parts of South Philadelphia, there is still 
-    The histogram shows even more how uneven this distribution is. The data is heavily skewed right,
-    with the median ridership being 100 among 200 hexagons, and a high outlier with a ridership of 20,000 among 1 hexagon.
+    Comparing this to the "Households without a Vehicle" map shows that while high ridership and low car ownership correspond in many neighborhoods, pockets of North Philadelphia stand out with low ridership and low car ownership. This suggests that limited service to the area may be to blame. 
+    In  order to come to a conclusion, it is essential that route frequency data is released by SEPTA.
+    The histogram demonstrates the uneven distribution of on and off-boardings per hexagon. The data is heavily skewed right,
+    with the median ridership being 100 among 200 hexagons, and a high daily ridership outlier of 20,000 in 1 hexagon.
     """
 )
 
