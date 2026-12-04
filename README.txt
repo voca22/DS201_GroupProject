@@ -21,6 +21,7 @@ Project Structure
 DS201_GroupProject
 ├── app.py                                                # Main Streamlit web application
 ├── cleaning.py                                           # Data cleaning and loading functions for ridership data
+├── MappingMobility_Philly.qmd                            # Quartile Markdown file containing R code for Hexagonal ridership map and ridership histogram
 ├── census_map_creation.py                                # GeoJSON loader and map builder for zero-vehicle households
 ├── requirements.txt                                      # Python package dependencies for Streamlit application
 ├── .gitignore                                            # Git ignore rules
