@@ -211,6 +211,8 @@ with col2:
 st.divider()
 
 st.caption("""
-           Sources: 
-           ACS 2024 5-Year Estimates — Table B08201
-           """)
+Sources:  
+- [ACS 2024 Table B08201: Household Size by Vehicles Available](https://censusreporter.org/data/map/?table=B08201&geo_ids=16000US4260000,140|16000US4260000&primary_geo_id=16000US4260000)  
+- [SEPTA: Average Daily Ridership By Mode](https://data-septa.opendata.arcgis.com/maps/6a90b08258ba42359bffaded8d6494d4)  
+- [SEPTA: Summer 2025 Stop Summary (Bus)](https://data-septa.opendata.arcgis.com/maps/82ba2e478c6c4ce2a9e24659f48ec437)  
+""")
