@@ -9,13 +9,13 @@ from census_map_creation import create_census_map
 
 # PAGE CONFIGURATION
 st.set_page_config(
-    page_title="Philadelphia Mapping Mobility",
+    page_title="Philadelphia: Mapping Mobility",
     page_icon="🚌",
     layout="wide",
 )
 
 # HEADER & PROJECT DESCRIPTION
-st.title("Philadelphia Mapping Mobility")
+st.title("Philadelphia: Mapping Mobility")
 st.caption("Abby Cooley and Nicole Cihakova")
 st.markdown(
     """
